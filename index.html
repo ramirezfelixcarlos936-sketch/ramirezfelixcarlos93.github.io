@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: Arial; text-align: center; background: #111; color: white; }
+h1 { color: #ffcc00; }
+button { font-size: 18px; padding: 10px 16px; margin: 6px; border-radius: 15px; border: none; background: #ffcc00; }
+input { font-size: 18px; padding: 10px; margin: 5px; border-radius: 10px; border: none; text-align: center; width: 240px; }
+.seccion { display: none; background: #222; padding: 20px; border-radius: 20px; max-width: 450px; margin: 20px auto; }
+#seccion-juego { display: block; }
+#resultado, #total, #resCalc { font-size: 20px; color: #00ffcc; }
+#lista, #listaPend { text-align: left; background: #333; padding: 10px; border-radius: 10px; margin-top: 10px; }
+.tarea { background: #444; padding: 10px; margin: 6px 0; border-radius: 10px; display: flex; justify-content: space-between; }
+.hecha { text-decoration: line-through; color: #999; }
+</style>
+</head>
+<body>
+<h1>LA PÁGINA DE CARLOS</h1>
+<div><button onclick="mostrar('juego')">🎮 Juego</button><button onclick="mostrar('calc')">🧮 Calculadora</button><button onclick="mostrar('gastos')">💰 Gastos</button><button onclick="mostrar('pend')">✅ Pendientes</button></div>
+
+<div id="seccion-juego" class="seccion"><h2>PIEDRA, PAPEL O TIJERA</h2><p>Tu: <span id="tu_puntos">0</span> | Compu: <span id="compu_puntos">0</span></p><p id="mensaje">Vas empatado</p><button onclick="jugar('piedra')">🪨</button><button onclick="jugar('papel')">📄</button><button onclick="jugar('tijera')">✂️</button><p id="resultado">Elige una</p><button onclick="reiniciarJuego()">🔄 De nuevo</button></div>
+
+<div id="seccion-calc" class="seccion"><h2>CALCULADORA</h2><input type="number" id="num1" placeholder="Número 1"><br><input type="number" id="num2" placeholder="Número 2"><br><button onclick="calcular('sumar')">➕</button><button onclick="calcular('restar')">➖</button><button onclick="calcular('multiplicar')">✖️</button><button onclick="calcular('dividir')">➗</button><p id="resCalc">Resultado: --</p></div>
+
+<div id="seccion-gastos" class="seccion"><h2>MIS GASTOS</h2><input type="text" id="que" placeholder="¿En qué?"><br><input type="number" id="cuanto" placeholder="¿Cuánto?"><br><button onclick="agregarGasto()">➕ Agregar</button><div id="lista">Aún no hay gastos...</div><p id="total">Total: $0</p></div>
+
+<div id="seccion-pend" class="seccion"><h2>MIS PENDIENTES</h2><input type="text" id="nueva" placeholder="Ej: Comprar tortillas"><br><button onclick="agregarPend()">➕ Agregar</button><div id="listaPend"></div><p id="contadorPend"></p></div>
+
+<script>
+function mostrar(c){ ["juego","calc","gastos","pend"].forEach(x=>document.getElementById("seccion-"+x).style.display="none"); document.getElementById("seccion-"+c).style.display="block"; }
+let tu_puntos=0, compu_puntos=0;
+function jugar(tu){ if(tu_puntos==3||compu_puntos==3) return; let o=["piedra","papel","tijera"]; let co=o[Math.floor(Math.random()*3)]; let m="Tu: "+tu+" | Compu: "+co+"<br>"; if(tu==co) m+="Empate!"; else if(tu=="piedra"&&co=="tijera"||tu=="papel"&&co=="piedra"||tu=="tijera"&&co=="papel"){m+="GANASTE!";tu_puntos++;} else {m+="PERDISTE";compu_puntos++;} document.getElementById("resultado").innerHTML=m; document.getElementById("tu_puntos").innerText=tu_puntos; document.getElementById("compu_puntos").innerText=compu_puntos; if(tu_puntos==3) document.getElementById("mensaje").innerText="🏆 ERES EL CAMPEON, CARLOS!"; else if(compu_puntos==3) document.getElementById("mensaje").innerText="La compu ganó"; }
+function reiniciarJuego(){ tu_puntos=0; compu_puntos=0; document.getElementById("tu_puntos").innerText=0; document.getElementById("compu_puntos").innerText=0; document.getElementById("resultado").innerText="Elige una"; document.getElementById("mensaje").innerText="Vas empatado"; }
+function calcular(op){ let n1=Number(document.getElementById("num1").value); let n2=Number(document.getElementById("num2").value); let r=0; if(op=="sumar") r=n1+n2; else if(op=="restar") r=n1-n2; else if(op=="multiplicar") r=n1*n2; else if(op=="dividir"){ if(n2==0){document.getElementById("resCalc").innerText="No se puede dividir entre 0"; return;} r=n1/n2; } document.getElementById("resCalc").innerText="Resultado: "+r; }
+let total=0, listaHTML="";
+function agregarGasto(){ let q=document.getElementById("que").value; let c=Number(document.getElementById("cuanto").value); if(q==""||c==0){alert("Escribe en qué y cuánto"); return;} total+=c; listaHTML+="• "+q+": $"+c+"<br>"; document.getElementById("lista").innerHTML=listaHTML; document.getElementById("total").innerText="Total: $"+total; document.getElementById("que").value=""; document.getElementById("cuanto").value=""; }
+let pendientes=[]; try{ let g=localStorage.getItem("misPendientes"); if(g) pendientes=JSON.parse(g); }catch(e){}
+function guardarPend(){ try{ localStorage.setItem("misPendientes", JSON.stringify(pendientes)); }catch(e){} }
+function mostrarPend(){ let h=""; let f=0, he=0; for(let i=0;i<pendientes.length;i++){ let cl=pendientes[i].hecha?"hecha":""; let b=pendientes[i].hecha?"↩️":"✅"; let ac=pendientes[i].hecha?"deshacerPend":"terminarPend"; if(pendientes[i].hecha) he++; else f++; h+="<div class='tarea'><span class='"+cl+"'>"+pendientes[i].texto+"</span><span><button onclick='"+ac+"("+i+")'>"+b+"</button> <button onclick='borrarPend("+i+")'>🗑️</button></span></div>"; } if(pendientes.length==0) h="Aún no tienes pendientes..."; document.getElementById("listaPend").innerHTML=h; document.getElementById("contadorPend").innerText="Te faltan: "+f+" | Ya hiciste: "+he; }
+function agregarPend(){ let t=document.getElementById("nueva").value.trim(); if(t==""){alert("Escribe tu pendiente"); return;} pendientes.push({texto:t, hecha:false}); document.getElementById("nueva").value=""; guardarPend(); mostrarPend(); }
+function terminarPend(i){ pendientes[i].hecha=true; guardarPend(); mostrarPend(); }
+function deshacerPend(i){ pendientes[i].hecha=false; guardarPend(); mostrarPend(); }
+function borrarPend(i){ pendientes.splice(i,1); guardarPend(); mostrarPend(); }
+mostrarPend();
+</script>
+</body>
+</html>
